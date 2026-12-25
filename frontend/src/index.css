@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #090d16;
+    overflow: hidden;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+}
+
+/* Crisp dark scrollbar for event log and modal details */
+.aura-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.aura-scroll::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+
+.aura-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+
+.aura-scroll::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}

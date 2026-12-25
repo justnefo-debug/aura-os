@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AURA OS
+Comment=AURA OS Agent HUD
+Exec=/home/nafees/aura-os/start.sh
+Terminal=false
+Hidden=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3

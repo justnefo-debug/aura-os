@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+@theme {
+  --color-aura-sky: #07132f;
+  --color-aura-navy: #0b1938;
+  --color-aura-glass: #101e3c;
+  --color-aura-cream-top: #fff5e1;
+  --color-aura-cream-mid: #ffebc8;
+  --color-aura-cream-bot: #ffe0b3;
+  --color-aura-ink: #17213a;
+  --color-aura-ink-muted: #42506b;
+  --color-aura-text-cream: #fff0d8;
+  --color-aura-gold: #e8cfa3;
+  --color-aura-red: #d92332;
+  --color-aura-green: #087a4b;
+  --color-aura-orange: #ffaa22;
+}
+
 @layer base {
   :root {
     color-scheme: dark;
@@ -12,7 +28,8 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    background-color: #090d16;
+    background-color: #07132f;
+    color: #fff0d8;
     overflow: hidden;
   }
 
@@ -23,21 +40,156 @@
   }
 }
 
-/* Crisp dark scrollbar for event log and modal details */
+/* Warm cream parchment diagnostic card */
+.aura-parchment-card {
+  background: linear-gradient(155deg, #fff5e1 0%, #ffebc8 52%, #ffe0b3 100%);
+  border: 1.5px solid rgba(255, 240, 214, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -10px 20px rgba(217, 169, 108, 0.16),
+    0 12px 26px -8px rgba(3, 8, 24, 0.72),
+    0 2px 6px rgba(3, 8, 24, 0.45);
+}
+
+.aura-parchment-card-warning {
+  background: linear-gradient(155deg, #fff5e1 0%, #ffebc8 52%, #ffe0b3 100%);
+  border: 1.5px solid rgba(255, 198, 102, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -10px 22px rgba(255, 170, 34, 0.18),
+    0 12px 28px -8px rgba(3, 8, 24, 0.75),
+    0 0 18px rgba(255, 170, 34, 0.22);
+}
+
+.aura-parchment-card-critical {
+  background: linear-gradient(155deg, #fff5e1 0%, #ffe8c6 55%, #ffd9b0 100%);
+  border: 1.5px solid rgba(244, 105, 118, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -10px 22px rgba(217, 35, 50, 0.16),
+    0 12px 28px -8px rgba(3, 8, 24, 0.75),
+    0 0 20px rgba(217, 35, 50, 0.28);
+}
+
+/* Midnight navy glass panel for ReAct event stream and controls */
+.aura-glass-panel {
+  background: linear-gradient(180deg, rgba(12, 26, 56, 0.86) 0%, rgba(9, 20, 44, 0.9) 100%);
+  border: 1.5px solid rgba(232, 207, 163, 0.56);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 216, 0.18),
+    0 16px 40px -10px rgba(2, 7, 20, 0.8);
+}
+
+.aura-header-pill {
+  background: rgba(11, 27, 59, 0.82);
+  border: 1px solid rgba(232, 207, 163, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 216, 0.14),
+    0 4px 14px rgba(2, 8, 24, 0.42);
+}
+
+.aura-snow-shadow {
+  filter: drop-shadow(0 2px 2px rgba(23, 33, 58, 0.22));
+}
+
+/* Seamless fade mask for the sky horizon strip */
+.aura-sky-horizon-mask {
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0.5) 75%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0.5) 75%, rgba(0, 0, 0, 0) 100%);
+}
+
+/* Soft elliptical mask for the top-center moon + sleigh hero */
+.aura-moon-mask {
+  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 42%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0.55) 78%, rgba(0, 0, 0, 0) 100%);
+  mask-image: radial-gradient(ellipse 68% 72% at 50% 42%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0.55) 78%, rgba(0, 0, 0, 0) 100%);
+}
+
+/* Seamless fade mask for the cottage corner vignette inside ReAct log */
+.aura-cottage-mask {
+  -webkit-mask-image:
+    linear-gradient(to left, rgba(0, 0, 0, 1) 46%, rgba(0, 0, 0, 0.55) 72%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(to top, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0.55) 76%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to left, rgba(0, 0, 0, 1) 46%, rgba(0, 0, 0, 0.55) 72%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(to top, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0.55) 76%, rgba(0, 0, 0, 0) 100%);
+  mask-composite: intersect;
+}
+
+/* Subtle dark navy + warm gold scrollbar */
 .aura-scroll::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 .aura-scroll::-webkit-scrollbar-track {
-  background: #0b1120;
+  background: rgba(7, 19, 47, 0.55);
+  border-radius: 6px;
 }
 
 .aura-scroll::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 4px;
+  background: rgba(232, 207, 163, 0.28);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 .aura-scroll::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: rgba(232, 207, 163, 0.48);
+  background-clip: content-box;
+}
+
+/* Gentle festive motion */
+@keyframes aura-snow-drift-a {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(10px, 14px, 0);
+  }
+  100% {
+    transform: translate3d(-4px, 34px, 0);
+  }
+}
+
+@keyframes aura-snow-drift-b {
+  0% {
+    transform: translate3d(0, -6px, 0);
+  }
+  50% {
+    transform: translate3d(-12px, 16px, 0);
+  }
+  100% {
+    transform: translate3d(6px, 36px, 0);
+  }
+}
+
+@keyframes aura-eq-pulse {
+  0%, 100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.aura-snow-layer-a {
+  animation: aura-snow-drift-a 16s ease-in-out infinite alternate;
+}
+
+.aura-snow-layer-b {
+  animation: aura-snow-drift-b 22s ease-in-out infinite alternate;
+}
+
+.aura-eq-bar {
+  transform-origin: bottom center;
+  animation: aura-eq-pulse 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura-snow-layer-a,
+  .aura-snow-layer-b,
+  .aura-eq-bar {
+    animation: none;
+  }
 }

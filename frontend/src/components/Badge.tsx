@@ -1,40 +1,69 @@
 import type { HudMode } from '../types';
+import { EqualizerBars } from './FestiveArt';
 
 interface BadgeProps {
   mode: HudMode;
+  telemetryTimestamp: number | null;
 }
 
-export function Badge({ mode }: BadgeProps) {
-  const modeStyle =
-    mode === 'OFFLINE'
-      ? 'border-amber-300 bg-amber-500/95 text-slate-950 shadow-[0_0_16px_rgba(245,158,11,0.45)]'
-      : mode === 'MOCK'
-        ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
-        : 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200';
+function formatUpdatedAt(timestampSec: number): string {
+  return new Date(timestampSec * 1000).toLocaleTimeString('en-GB', { hour12: false });
+}
 
-  const dotStyle =
+export function Badge({ mode, telemetryTimestamp }: BadgeProps) {
+  const modePillClass =
     mode === 'OFFLINE'
-      ? 'bg-slate-950 animate-pulse'
+      ? 'border border-[#FFAA22]/90 bg-[#FFAA22] px-2.5 py-0.5 text-[#17213A] shadow-[0_0_16px_rgba(255,170,34,0.45)]'
       : mode === 'MOCK'
-        ? 'bg-cyan-300'
-        : 'bg-emerald-400';
+        ? 'text-[#7DD3FC]'
+        : 'text-[#FFF0D8]';
+
+  const modeDotClass =
+    mode === 'OFFLINE'
+      ? 'bg-[#17213A] animate-pulse'
+      : mode === 'MOCK'
+        ? 'bg-[#38BDF8] shadow-[0_0_8px_rgba(56,189,248,0.7)]'
+        : 'bg-[#2EE59D] shadow-[0_0_10px_rgba(46,229,157,0.8)]';
 
   const label = mode === 'OFFLINE' ? 'OFFLINE MODE' : mode;
 
   return (
-    <div className="flex items-center gap-3">
-      <div
-        role="status"
-        aria-live="polite"
-        className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-extrabold tracking-wider ${modeStyle}`}
-      >
-        <span className={`h-2 w-2 rounded-full ${dotStyle}`} aria-hidden="true" />
-        <span>{label}</span>
+    <div className="flex flex-wrap items-center gap-2.5">
+      {/* Combined telemetry + live mode pill */}
+      <div className="aura-header-pill inline-flex items-center gap-3.5 rounded-full px-4 py-1.5 text-xs">
+        <div className="inline-flex items-center gap-2 font-mono text-[#E7EEF9]">
+          <span
+            className={`h-2.5 w-2.5 rounded-full ${
+              telemetryTimestamp !== null
+                ? 'bg-[#2EE59D] shadow-[0_0_9px_rgba(46,229,157,0.75)]'
+                : 'bg-[#FFAA22] animate-pulse shadow-[0_0_8px_rgba(255,170,34,0.65)]'
+            }`}
+            aria-hidden="true"
+          />
+          <span className="tabular-nums">
+            {telemetryTimestamp !== null
+              ? `Telemetry ${formatUpdatedAt(telemetryTimestamp)}`
+              : 'Waiting for telemetry'}
+          </span>
+        </div>
+
+        <span className="h-4 w-px bg-[#E8CFA3]/30" aria-hidden="true" />
+
+        <div
+          role="status"
+          aria-live="polite"
+          className={`inline-flex items-center gap-2 rounded-full font-extrabold tracking-wider ${modePillClass}`}
+        >
+          <span className={`h-2.5 w-2.5 rounded-full ${modeDotClass}`} aria-hidden="true" />
+          <span>{label}</span>
+          {mode === 'LIVE' && <EqualizerBars />}
+        </div>
       </div>
 
-      <div className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900/90 px-2.5 py-1.5 text-xs text-slate-300">
-        <span className="text-slate-400">Toggle</span>
-        <kbd className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-100">
+      {/* Hotkey hint pill */}
+      <div className="aura-header-pill hidden items-center gap-2 rounded-full px-3.5 py-1.5 text-xs sm:inline-flex">
+        <span className="text-[#C7D4EC]">Toggle</span>
+        <kbd className="font-mono text-[11px] font-bold tracking-tight text-[#FFF0D8]">
           Ctrl+Shift+Space
         </kbd>
       </div>

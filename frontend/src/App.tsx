@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import skyBackdropUrl from './assets/sky-backdrop.png';
 import { Badge } from './components/Badge';
 import { Cards } from './components/Cards';
 import { CommandBar } from './components/CommandBar';
 import { ConfirmModal } from './components/ConfirmModal';
+import {
+  GiftBoxArt,
+  PhoenixLogo,
+  SnowDriftBottom,
+  SnowOverlay,
+} from './components/FestiveArt';
 import { Log } from './components/Log';
 import type {
   AnalyzerInsights,
@@ -56,17 +63,13 @@ function updateInsightsFromObservation(
   return prev;
 }
 
-function formatUpdatedAt(timestampSec: number): string {
-  return new Date(timestampSec * 1000).toLocaleTimeString('en-GB', { hour12: false });
-}
-
 export function App() {
   const bridge = window.aura;
   const bridgeAvailable = bridge !== undefined;
 
   const [telemetry, setTelemetry] = useState<TelemetrySnapshot | null>(null);
   const [insights, setInsights] = useState<AnalyzerInsights>(EMPTY_INSIGHTS);
-  const [mode, setMode] = useState<HudMode>('LIVE');
+  const [mode, setMode] = useState<HudMode>(bridgeAvailable ? 'LIVE' : 'OFFLINE');
   const [entries, setEntries] = useState<LogEntry[]>([]);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const [isRunning, setIsRunning] = useState(false);
@@ -103,9 +106,7 @@ export function App() {
 
       if (envelope.event === 'thought') {
         if (envelope.data.mode === 'offline') {
-          setMode(
-            envelope.data.message.includes('AURA_MODE=mock') ? 'MOCK' : 'OFFLINE'
-          );
+          setMode(envelope.data.message.includes('AURA_MODE=mock') ? 'MOCK' : 'OFFLINE');
         } else if (envelope.data.mode === 'live') {
           setMode('LIVE');
         }
@@ -220,46 +221,84 @@ export function App() {
   }, []);
 
   return (
-    <div className="flex h-screen flex-col gap-3.5 overflow-hidden bg-[#090d16] px-5 py-4 text-slate-100">
-      {/* Header */}
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 pb-3">
+    <div className="relative flex h-screen flex-col gap-3 overflow-hidden bg-[#07132F] px-5 pt-2.5 pb-3.5 text-[#FFF0D8]">
+      {/* Layer 0: Layered winter-night sky backdrop */}
+      <div
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+        style={{
+          background:
+            'linear-gradient(180deg, #06112C 0%, #0B1938 24%, #081533 62%, #07132F 100%)',
+        }}
+        aria-hidden="true"
+      >
+        {/* Flanking mountain & pine horizon */}
+        <img
+          src={skyBackdropUrl}
+          alt=""
+          className="aura-sky-horizon-mask absolute inset-x-0 top-0 h-[250px] w-full select-none object-cover object-[50%_38%] opacity-70"
+        />
+
+        {/* Top-center glowing moon & Santa sleigh vignette */}
+        <div className="aura-moon-mask absolute top-0 left-1/2 h-[142px] w-[580px] max-w-full -translate-x-1/2 overflow-hidden">
+          <img
+            src={skyBackdropUrl}
+            alt=""
+            className="h-full w-full select-none object-cover object-[50%_6%]"
+          />
+        </div>
+
+        {/* Lower midnight atmosphere + bottom painted snowdrift */}
+        <img
+          src={skyBackdropUrl}
+          alt=""
+          className="absolute inset-x-0 bottom-0 h-[120px] w-full select-none object-cover object-bottom opacity-85"
+          style={{
+            WebkitMaskImage:
+              'linear-gradient(to top, rgba(0,0,0,1) 42%, rgba(0,0,0,0) 100%)',
+            maskImage:
+              'linear-gradient(to top, rgba(0,0,0,1) 42%, rgba(0,0,0,0) 100%)',
+          }}
+        />
+
+        <SnowOverlay density="sky" />
+        <SnowDriftBottom />
+      </div>
+
+      {/* Layer 1: Header row */}
+      <header className="relative z-10 flex min-h-[82px] shrink-0 flex-wrap items-center justify-between gap-3 pt-1 pb-2">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-400/60 bg-cyan-500/15 font-mono text-sm font-black text-cyan-300">
-            AU
-          </div>
+          <PhoenixLogo className="h-12 w-12 shrink-0 drop-shadow-[0_4px_12px_rgba(255,216,138,0.35)]" />
           <div>
-            <h1 className="text-lg font-extrabold tracking-tight text-white">
+            <h1 className="text-[24px] font-black leading-tight tracking-tight text-[#FFF0D8] drop-shadow-[0_2px_8px_rgba(2,7,20,0.75)]">
               AURA OS
             </h1>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs font-medium tracking-wide text-[#D5E0F5] drop-shadow-[0_1px_4px_rgba(2,7,20,0.85)]">
               Autonomous Resource &amp; Diagnostics HUD
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="hidden items-center gap-2 font-mono text-xs text-slate-400 md:flex">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                telemetry ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'
-              }`}
-              aria-hidden="true"
-            />
-            <span>
-              {telemetry
-                ? `Telemetry ${formatUpdatedAt(telemetry.timestamp)}`
-                : 'Waiting for telemetry'}
-            </span>
-          </div>
-          <Badge mode={mode} />
-        </div>
+        <Badge mode={mode} telemetryTimestamp={telemetry ? telemetry.timestamp : null} />
       </header>
 
-      {/* Telemetry Cards */}
-      <Cards telemetry={telemetry} insights={insights} />
+      {/* Layer 2: Decorative horizon gifts resting right above Card 2/3 seam */}
+      <div className="relative z-10 flex flex-col gap-3">
+        <div
+          className="pointer-events-none absolute -top-9 left-[54%] z-20 hidden -translate-x-1/2 lg:block"
+          aria-hidden="true"
+        >
+          <GiftBoxArt
+            variant="horizon"
+            className="h-14 w-[74px] drop-shadow-[0_4px_8px_rgba(2,7,20,0.65)]"
+          />
+        </div>
 
-      {/* Event Stream */}
-      <main className="flex min-h-0 flex-1 flex-col">
+        {/* Four Warm-Cream Diagnostic Cards */}
+        <Cards telemetry={telemetry} insights={insights} />
+      </div>
+
+      {/* Central Hero: ReAct Event Stream Panel */}
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col pt-0.5">
         <Log
           entries={entries}
           activeRunId={activeRunId}
@@ -268,7 +307,7 @@ export function App() {
         />
       </main>
 
-      {/* Command Bar & Viva Presets */}
+      {/* Presets Row & Command Bar */}
       <CommandBar
         isRunning={isRunning}
         isSubmitting={isSubmitting}
@@ -277,7 +316,7 @@ export function App() {
         onSubmit={handleSubmit}
       />
 
-      {/* Safety Gate Confirmation Modal */}
+      {/* Festive Safety Gate Confirmation Modal */}
       {pendingConfirm && (
         <ConfirmModal pending={pendingConfirm} onRespond={handleRespond} />
       )}
